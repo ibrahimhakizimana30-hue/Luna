@@ -249,7 +249,8 @@ export async function kycFileUrls(paths: string[]): Promise<Record<string, strin
 
 export interface Conversation {
   contact: string;
-  last_body: string;
+  // null : dernier message supprimé pour tous
+  last_body: string | null;
   last_at: string;
   last_from_me: boolean;
   unread: number;
@@ -258,9 +259,11 @@ export interface Conversation {
 export interface ChatMessage {
   id: string;
   from_me: boolean;
-  body: string;
+  // null quand le message a été supprimé pour tous
+  body: string | null;
   created_at: string;
   read_at: string | null;
+  deleted: boolean;
 }
 
 function normalizeContact(contact: string): string {
@@ -294,7 +297,7 @@ export async function getConversation(contact: string): Promise<ChatMessage[]> {
 export function onMessagesChanged(callback: () => void): () => void {
   const channel = client()
     .channel(`messages-${Math.random().toString(36).slice(2)}`)
-    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, () => callback())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, () => callback())
     .subscribe();
   return () => {
     void client().removeChannel(channel);
@@ -494,3 +497,35 @@ export const savePushSubscription = (endpoint: string, p256dh: string, auth: str
 
 export const deletePushSubscription = (endpoint: string) =>
   rpcVoid('delete_push_subscription', { p_endpoint: endpoint });
+
+// --- Corbeille -------------------------------------------------------------
+// Les éléments supprimés restent 30 jours dans la corbeille, puis sont effacés.
+
+export type TrashKind = 'message' | 'conversation' | 'call' | 'calls';
+
+export interface TrashItem {
+  id: string;
+  kind: TrashKind;
+  contact: string | null;
+  item_count: number;
+  preview: string | null;
+  deleted_at: string;
+  expires_at: string;
+}
+
+export const trashMessages = (messageIds: string[]) => rpcVoid('trash_messages', { p_message_ids: messageIds });
+export const trashConversation = (contact: string) =>
+  rpcVoid('trash_conversation', { p_contact: normalizeContact(contact) });
+export const trashCalls = (callIds: string[]) => rpcVoid('trash_calls', { p_call_ids: callIds });
+export const trashAllCalls = () => rpcVoid('trash_all_calls', {});
+export const deleteMessageForAll = (messageId: string) =>
+  rpcVoid('delete_message_for_all', { p_message_id: messageId });
+export const restoreTrash = (trashId: string) => rpcVoid('restore_trash', { p_trash_id: trashId });
+export const purgeTrash = (trashId: string) => rpcVoid('purge_trash', { p_trash_id: trashId });
+export const emptyTrash = () => rpcVoid('empty_trash', {});
+
+export async function listTrash(): Promise<TrashItem[]> {
+  const { data, error } = await client().rpc('my_trash');
+  if (error) fail(error);
+  return data as TrashItem[];
+}
