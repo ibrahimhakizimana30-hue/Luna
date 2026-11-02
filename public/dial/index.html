@@ -7,10 +7,10 @@
 <meta name="description" content="Analyse de paris : corners, tirs cadrés, cartons. Journal de paris enregistré sur le téléphone.">
 <meta name="theme-color" content="#eef1f4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c131b" media="(prefers-color-scheme: dark)">
-<link rel="manifest" href="/dial/manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="/dial/icons/favicon-32.png">
-<link rel="icon" type="image/svg+xml" href="/dial/icons/icon.svg">
-<link rel="apple-touch-icon" href="/dial/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dial">
@@ -193,7 +193,7 @@ details li + li { margin-top: 6px; }
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <img src="/dial/icons/icon.svg" width="44" height="44" alt="" style="border-radius:10px;flex:none">
+      <img src="icons/icon.svg" width="44" height="44" alt="" style="border-radius:10px;flex:none">
       <div>
         <h1>Dial</h1>
         <p>Analyse de paris : corners, tirs cadrés, cartons</p>
@@ -980,7 +980,7 @@ details li + li { margin-top: 6px; }
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/dial/sw.js', { scope: '/dial/' }).catch(() => {});
+      navigator.serviceWorker.register('sw.js').catch(() => {});
     });
   }
 })();
