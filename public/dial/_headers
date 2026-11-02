@@ -1,0 +1,5 @@
+# En-têtes pour le site Netlify propre à Dial (ignoré quand Dial est servi dans Luna)
+/manifest.webmanifest
+  Content-Type: application/manifest+json
+/sw.js
+  Cache-Control: no-cache

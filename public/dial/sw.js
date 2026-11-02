@@ -1,16 +1,18 @@
 // Service worker de Dial : l'application s'ouvre et fonctionne sans connexion.
 // Les paris du journal restent sur le téléphone (stockage local), jamais ici.
-const CACHE = 'dial-v2';
+const CACHE = 'dial-v3';
+// Dossier de Dial : « / » sur son propre site, « /dial/ » dans Luna
+const BASE = new URL('./', self.location).pathname;
 const FONTS = 'dial-fonts-v1';
 const SHELL = [
-  '/dial/',
-  '/dial/manifest.webmanifest',
-  '/dial/icons/icon-192.png',
-  '/dial/icons/icon-512.png',
-  '/dial/icons/apple-touch-icon.png',
-  '/dial/icons/favicon-32.png',
-  '/dial/icons/icon.svg',
-];
+  '',
+  'manifest.webmanifest',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'icons/apple-touch-icon.png',
+  'icons/favicon-32.png',
+  'icons/icon.svg',
+].map((path) => BASE + path);
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)));
@@ -48,7 +50,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (url.origin !== self.location.origin || !url.pathname.startsWith('/dial/')) return;
+  if (url.origin !== self.location.origin || !url.pathname.startsWith(BASE)) return;
 
   // Page : dernière version en ligne, copie locale hors connexion
   if (request.mode === 'navigate') {
@@ -57,11 +59,11 @@ self.addEventListener('fetch', (event) => {
         .then((response) => {
           if (response.ok) {
             const copy = response.clone();
-            caches.open(CACHE).then((cache) => cache.put('/dial/', copy));
+            caches.open(CACHE).then((cache) => cache.put(BASE, copy));
           }
           return response;
         })
-        .catch(() => caches.match('/dial/'))
+        .catch(() => caches.match(BASE))
     );
     return;
   }
