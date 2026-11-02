@@ -1,6 +1,6 @@
 // Service worker de Dial : l'application s'ouvre et fonctionne sans connexion.
 // Les paris du journal restent sur le téléphone (stockage local), jamais ici.
-const CACHE = 'dial-v1';
+const CACHE = 'dial-v2';
 const FONTS = 'dial-fonts-v1';
 const SHELL = [
   '/dial/',
@@ -9,6 +9,7 @@ const SHELL = [
   '/dial/icons/icon-512.png',
   '/dial/icons/apple-touch-icon.png',
   '/dial/icons/favicon-32.png',
+  '/dial/icons/icon.svg',
 ];
 
 self.addEventListener('install', (event) => {
