@@ -2,3 +2,8 @@
 @import './tailwind.css';
 @import './palette.css';
 @import './theme.css';
+
+/* Luna en arrière-plan : contenu masqué dans la liste des applications récentes */
+html.luna-privacy body > * {
+  visibility: hidden;
+}
