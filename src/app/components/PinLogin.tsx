@@ -38,10 +38,12 @@ export function PinLogin({
   onSuccess,
   biometricEnabled,
   onForgotPin,
+  message = 'Entrez votre code PIN',
 }: {
   onSuccess: () => void;
   biometricEnabled: boolean;
   onForgotPin: () => void;
+  message?: string;
 }) {
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
@@ -149,7 +151,7 @@ export function PinLogin({
           <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-2">
             Luna
           </h1>
-          <p className="text-gray-600">Entrez votre code PIN</p>
+          <p className="text-gray-600">{message}</p>
         </div>
 
         {(error || isLocked) && (

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AlertCircle, Phone, PhoneIncoming, PhoneMissed, PhoneOutgoing, Video } from 'lucide-react';
-import { listCalls, type CallKind, type CallRecord } from '../backend';
+import { AlertCircle, Phone, PhoneIncoming, PhoneMissed, PhoneOutgoing, Trash2, Video } from 'lucide-react';
+import { listCalls, trashAllCalls, trashCalls, type CallKind, type CallRecord } from '../backend';
+import { TrashPanel } from './TrashPanel';
 import { useCalls } from '../calls/CallProvider';
 
 const STATUS_LABEL: Record<string, string> = {
@@ -24,6 +25,7 @@ export function LunaCalls() {
   const [contact, setContact] = useState('');
   const [history, setHistory] = useState<CallRecord[] | null>(null);
   const [error, setError] = useState('');
+  const [showTrash, setShowTrash] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -44,9 +46,39 @@ export function LunaCalls() {
     void calls.placeCall(who.trim(), kind);
   };
 
+  // Un appel en cours (ou qui sonne) ne peut pas être supprimé
+  const removable = (c: CallRecord) => c.status !== 'accepted' && c.status !== 'ringing';
+
+  const remove = async (action: () => Promise<void>) => {
+    setError('');
+    try {
+      await action();
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Suppression impossible');
+    }
+  };
+
+  const clearHistory = () => {
+    if (!confirm("Effacer tout l'historique des appels ?\n\nIl restera 30 jours dans la corbeille.")) return;
+    void remove(trashAllCalls);
+  };
+
   return (
     <div className="space-y-5">
-      <h2 className="text-2xl font-bold text-purple-900">Appels</h2>
+      {showTrash && <TrashPanel onClose={() => setShowTrash(false)} onChanged={() => void load()} />}
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-2xl font-bold text-purple-900">Appels</h2>
+        <button
+          onClick={() => setShowTrash(true)}
+          aria-label="Corbeille"
+          title="Corbeille"
+          className="flex items-center gap-1.5 px-3 py-2 rounded-lg border-2 border-purple-200 text-purple-700 font-semibold"
+        >
+          <Trash2 className="w-5 h-5" />
+          <span className="hidden sm:inline">Corbeille</span>
+        </button>
+      </div>
 
       <form
         className="bg-purple-50 border border-purple-200 rounded-xl p-4 space-y-3"
@@ -95,19 +127,26 @@ export function LunaCalls() {
       )}
 
       <div>
-        <h3 className="text-lg font-semibold text-purple-900 mb-3">Historique</h3>
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <h3 className="text-lg font-semibold text-purple-900">Historique</h3>
+          {history?.some(removable) && (
+            <button onClick={clearHistory} className="text-sm font-semibold text-red-700 hover:underline">
+              Tout effacer
+            </button>
+          )}
+        </div>
         {history === null && <p className="text-sm text-gray-500">Chargement…</p>}
         {history?.length === 0 && <p className="text-sm text-gray-500">Aucun appel pour le moment.</p>}
         <div className="space-y-2">
           {history?.map((c) => {
             const Icon = c.status === 'missed' ? PhoneMissed : c.outgoing ? PhoneOutgoing : PhoneIncoming;
             return (
-              <div key={c.id} className="flex items-center gap-3 border border-purple-100 rounded-xl p-3">
-                <div className={`p-2.5 rounded-full ${c.status === 'missed' ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-700'}`}>
+              <div key={c.id} className="flex items-center gap-2 border border-purple-100 rounded-xl p-2.5">
+                <div className={`p-2 rounded-full flex-shrink-0 ${c.status === 'missed' ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-700'}`}>
                   <Icon className="w-5 h-5" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-gray-900 truncate">{c.contact}</p>
+                  <p className="font-semibold text-gray-900 break-all">{c.contact}</p>
                   <p className={`text-xs ${c.status === 'missed' ? 'text-red-600' : 'text-gray-500'}`}>
                     {c.kind === 'video' ? 'Vidéo' : 'Audio'} · {STATUS_LABEL[c.status] ?? c.status}
                     {duration(c.duration_seconds)} ·{' '}
@@ -118,7 +157,7 @@ export function LunaCalls() {
                   onClick={() => call(c.contact, 'audio')}
                   disabled={calls?.inCall}
                   aria-label={`Appeler ${c.contact}`}
-                  className="p-2 rounded-full text-green-700 hover:bg-green-50 disabled:opacity-40"
+                  className="p-1.5 rounded-full flex-shrink-0 text-green-700 hover:bg-green-50 disabled:opacity-40"
                 >
                   <Phone className="w-5 h-5" />
                 </button>
@@ -126,10 +165,19 @@ export function LunaCalls() {
                   onClick={() => call(c.contact, 'video')}
                   disabled={calls?.inCall}
                   aria-label={`Appel vidéo ${c.contact}`}
-                  className="p-2 rounded-full text-purple-700 hover:bg-purple-50 disabled:opacity-40"
+                  className="p-1.5 rounded-full flex-shrink-0 text-purple-700 hover:bg-purple-50 disabled:opacity-40"
                 >
                   <Video className="w-5 h-5" />
                 </button>
+                {removable(c) && (
+                  <button
+                    onClick={() => void remove(() => trashCalls([c.id]))}
+                    aria-label={`Supprimer l'appel avec ${c.contact}`}
+                    className="p-1.5 rounded-full flex-shrink-0 text-red-600 hover:bg-red-50"
+                  >
+                    <Trash2 className="w-5 h-5" />
+                  </button>
+                )}
               </div>
             );
           })}

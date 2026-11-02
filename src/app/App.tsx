@@ -10,6 +10,8 @@ import { LunaSavings } from './components/LunaSavings';
 import { LunaCalls } from './components/LunaCalls';
 import { CallProvider } from './calls/CallProvider';
 import { NotificationSettingsPanel } from './components/NotificationSettingsPanel';
+import { SecuritySettingsPanel } from './components/SecuritySettingsPanel';
+import { AutoLock } from './components/AutoLock';
 import { getPushState, refreshPushSubscription } from './notifications/push';
 import { CallsTab } from './components/CallsTab';
 import { Tutorial } from './components/Tutorial';
@@ -23,9 +25,10 @@ import { PinLogin } from './components/PinLogin';
 import { SignupLogin } from './components/SignupLogin';
 import { FreeTrialBanner } from './components/FreeTrialBanner';
 import { TrialExpiredModal } from './components/TrialExpiredModal';
-import { Wallet, MessageCircle, Video, Home, PiggyBank, LogOut, AlertCircle, ShieldCheck, Bell, X } from 'lucide-react';
+import { Wallet, MessageCircle, Video, Home, PiggyBank, LogOut, AlertCircle, ShieldCheck, Bell, X, Lock } from 'lucide-react';
 import { hasPin, migrateLegacyPin, savePin } from './security/pin';
 import { getBiometricCredentialId } from './security/biometric';
+import { getAutoLockDelay, setAutoLockDelay } from './security/autoLock';
 import {
   type Profile,
   getProfile,
@@ -101,6 +104,21 @@ export default function App() {
   const [showAdmin, setShowAdmin] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [showNotifPrompt, setShowNotifPrompt] = useState(false);
+
+  // Verrouillage automatique (une fois connecté)
+  const [isLocked, setIsLocked] = useState(false);
+  const [autoLockDelay, setAutoLockDelayState] = useState(getAutoLockDelay);
+  const [showSecurity, setShowSecurity] = useState(false);
+
+  const lockApp = () => {
+    setShowSecurity(false);
+    setIsLocked(true);
+  };
+
+  const changeAutoLockDelay = (ms: number) => {
+    setAutoLockDelay(ms);
+    setAutoLockDelayState(ms);
+  };
 
   // Retire « ?tab=… » de l'adresse, et suit les notifications touchées quand Luna est déjà ouvert
   useEffect(() => {
@@ -432,10 +450,28 @@ export default function App() {
 
   return (
     <CallProvider enabled={isBackendEnabled}>
-    <div className="size-full bg-gradient-to-br from-violet-50 via-purple-50 to-blue-50 overflow-auto">
+    <AutoLock locked={isLocked} delayMs={autoLockDelay} onLock={lockApp} />
+    {isLocked && (
+      <PinLogin
+        onSuccess={() => setIsLocked(false)}
+        biometricEnabled={isBiometricEnabled}
+        onForgotPin={handleForgotPin}
+        message="Luna est verrouillé. Entrez votre code PIN"
+      />
+    )}
+    {/* Verrouillé : l'application reste ouverte (appel en cours, onglet) mais n'est plus affichée */}
+    <div className={`size-full bg-gradient-to-br from-violet-50 via-purple-50 to-blue-50 overflow-auto ${isLocked ? 'hidden' : ''}`}>
       {/* Ruban aux couleurs du drapeau du Congo */}
       <div className="luna-ribbon" />
       {showAdmin && <AdminKyc onClose={() => setShowAdmin(false)} />}
+      {showSecurity && (
+        <SecuritySettingsPanel
+          delayMs={autoLockDelay}
+          onChangeDelay={changeAutoLockDelay}
+          onLockNow={lockApp}
+          onClose={() => setShowSecurity(false)}
+        />
+      )}
       {showNotifications && (
         <NotificationSettingsPanel
           onClose={() => {
@@ -482,6 +518,14 @@ export default function App() {
                 <Bell className="w-5 h-5" />
               </button>
             )}
+            <button
+              onClick={() => setShowSecurity(true)}
+              title="Verrouillage"
+              aria-label="Verrouillage"
+              className="p-2 rounded-full text-purple-700 hover:bg-purple-100 transition-colors"
+            >
+              <Lock className="w-5 h-5" />
+            </button>
             {isAdminUser && (
               <button
                 onClick={() => setShowAdmin(true)}
