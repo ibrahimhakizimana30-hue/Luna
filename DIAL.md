@@ -15,9 +15,19 @@ Utilisez cette adresse pour installer Dial. L'ancienne adresse
 l'intérieur de Luna : si Luna est installée sur le téléphone, le lien ouvre Luna
 au lieu de Dial.
 
-Les fichiers sont dans `public/dial/`. Le site `dial-paris` n'est pas relié à
-GitHub : après une modification de Dial, il faut le republier (envoi manuel des
-fichiers de `public/dial/`).
+Les fichiers sont dans `public/dial/`. Le site `dial-paris` est relié au dépôt
+GitHub (branche `main`, dossier de base `public/dial`) : chaque modification de
+Dial fusionnée dans `main` est publiée automatiquement. Sa configuration est dans
+`public/dial/netlify.toml`.
+
+### Relier `dial-paris` à GitHub (à faire une fois)
+
+1. Sur https://app.netlify.com/projects/dial-paris, ouvrez **Project configuration**
+   → **Build & deploy** → **Continuous deployment** → **Link repository**.
+2. Choisissez **GitHub**, puis le dépôt **Luna**.
+3. Réglages : branche **`main`**, *Base directory* **`public/dial`**,
+   *Build command* **vide**, *Publish directory* **`public/dial`**.
+4. Validez avec **Deploy**.
 
 ## Installer sur Android
 
