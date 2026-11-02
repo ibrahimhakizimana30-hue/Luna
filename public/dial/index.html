@@ -1,0 +1,989 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dial</title>
+<meta name="description" content="Analyse de paris : corners, tirs cadrés, cartons. Journal de paris enregistré sur le téléphone.">
+<meta name="theme-color" content="#eef1f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c131b" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="/dial/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/dial/icons/favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="/dial/icons/icon.svg">
+<link rel="apple-touch-icon" href="/dial/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dial">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Un cadran d'instrument. Neutres ardoise froids, une seule aiguille orange pour l'élément actif,
+   vert et rouge réservés à l'espérance et au gain ou à la perte. */
+:root {
+  --bg: #eef1f4;
+  --surface: #ffffff;
+  --ink: #111a24;
+  --muted: #56636f;
+  --line: #d3dae2;
+  --accent: #c2410c;
+  --on-accent: #ffffff;
+  --value: #0e7040;
+  --value-soft: #dcf3e5;
+  --warn: #7a5000;
+  --warn-soft: #fbefd3;
+  --loss: #b42318;
+  --none-soft: #e4e9ee;
+  --sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --cond: "IBM Plex Sans Condensed", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c131b;
+    --surface: #131c27;
+    --ink: #e7edf3;
+    --muted: #92a1b1;
+    --line: #243140;
+    --accent: #fb923c;
+    --on-accent: #1a0d02;
+    --value: #3dd27e;
+    --value-soft: #11301f;
+    --warn: #f5c15c;
+    --warn-soft: #3a2c0c;
+    --loss: #f77a70;
+    --none-soft: #223041;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c131b;
+  --surface: #131c27;
+  --ink: #e7edf3;
+  --muted: #92a1b1;
+  --line: #243140;
+  --accent: #fb923c;
+  --on-accent: #1a0d02;
+  --value: #3dd27e;
+  --value-soft: #11301f;
+  --warn: #f5c15c;
+  --warn-soft: #3a2c0c;
+  --loss: #f77a70;
+  --none-soft: #223041;
+  color-scheme: dark;
+}
+
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 var(--sans);
+  padding-top: max(4px, env(safe-area-inset-top, 0px));
+  padding-bottom: max(28px, env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  -webkit-tap-highlight-color: transparent;
+}
+*, *::before, *::after { box-sizing: border-box; }
+button, input, select { font: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+.wrap { max-width: 760px; margin: 0 auto; min-width: 0; }
+
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 18px 0 14px; }
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.brand h1 { margin: 0; font: 700 32px/1 var(--cond); letter-spacing: .01em; }
+.brand p { margin: 3px 0 0; font-size: 13px; color: var(--muted); }
+.seg { display: inline-flex; gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.seg button { border: 0; background: transparent; color: var(--muted); font: 600 14px/1 var(--sans); padding: 10px 14px; border-radius: 6px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin-bottom: 14px; min-width: 0; }
+.card h2 { margin: 0 0 8px; font: 700 20px/1.2 var(--cond); overflow-wrap: anywhere; }
+.stack { display: grid; gap: 12px; }
+.eyebrow { margin: 0; font: 600 11px/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.lbl { font-size: 12px; color: var(--muted); font-weight: 500; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+/* 16px minimum : sinon iPhone zoome sur le champ touché */
+input, select {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  font: 500 16px/1.2 var(--mono);
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+input.txt, select { font-family: var(--sans); }
+input[type="date"] { min-height: 42px; }
+
+.stats { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px 10px; align-items: center; }
+.stats .hd { font-size: 12px; color: var(--muted); font-weight: 600; }
+.stats .name { font-size: 14px; min-width: 0; overflow-wrap: anywhere; }
+.stats input { text-align: right; }
+
+.notice { font-size: 13px; color: var(--warn); background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; margin: 0 0 14px; }
+
+.install { display: grid; gap: 10px; }
+.install p { margin: 0; font-size: 14px; }
+.install ol { margin: 0; padding-left: 20px; font-size: 14px; }
+.install li + li { margin-top: 4px; }
+
+.verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; }
+.pill { display: inline-flex; align-items: center; padding: 6px 10px; border-radius: 999px; font: 600 12px/1 var(--sans); }
+.pill.value { background: var(--value-soft); color: var(--value); }
+.pill.warn { background: var(--warn-soft); color: var(--warn); }
+.pill.none { background: var(--none-soft); color: var(--muted); }
+.total { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
+.total strong { font: 600 18px/1 var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.side { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 14px; }
+.sidehead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.sidehead h3 { margin: 0; font: 700 18px/1.2 var(--cond); }
+.kv { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; margin: 10px 0 0; font-size: 14px; }
+.kv dt { color: var(--muted); min-width: 0; }
+.kv dd { margin: 0; font: 500 14px/1.3 var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
+.ev-pos { color: var(--value); }
+.ev-neg { color: var(--loss); }
+.gauge { position: relative; height: 10px; margin-top: 14px; border-radius: 999px; background: var(--none-soft); }
+.gauge .model { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--accent); }
+.gauge .fair { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: var(--ink); }
+.gauge-scale { display: flex; justify-content: space-between; margin-top: 5px; font: 11px/1 var(--mono); color: var(--muted); }
+
+.foot { font-size: 12px; color: var(--muted); margin: 14px 0 0; line-height: 1.5; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.btn { font: 600 14px/1 var(--sans); padding: 12px 16px; border-radius: 6px; border: 1px solid transparent; background: var(--accent); color: var(--on-accent); cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn.small { padding: 8px 10px; font-size: 13px; }
+.btn:disabled { opacity: .5; cursor: default; }
+.msg { min-height: 1.3em; font-size: 13px; color: var(--muted); margin: 0; }
+
+details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+details ul { padding-left: 18px; margin: 10px 0 0; }
+details li { font-size: 14px; }
+details li + li { margin-top: 6px; }
+
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tile { background: var(--bg); border-radius: 6px; padding: 12px; display: grid; gap: 4px; min-width: 0; }
+.tv { font: 600 20px/1.2 var(--mono); font-variant-numeric: tabular-nums; }
+.empty { font-size: 14px; color: var(--muted); margin: 6px 0 0; }
+.bets { list-style: none; margin: 0; padding: 0; }
+.bet { display: grid; gap: 6px; padding: 14px 0; border-top: 1px solid var(--line); min-width: 0; }
+.bet:first-child { border-top: 0; padding-top: 0; }
+.bet-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.bet-match { font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
+.bet-meta { font-size: 13px; color: var(--muted); }
+.bet-nums { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 500 13px/1.3 var(--mono); font-variant-numeric: tabular-nums; }
+.bet-ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
+.bet-ctl select { width: auto; font-size: 16px; padding: 8px 10px; }
+
+@media (min-width: 560px) {
+  .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <img src="/dial/icons/icon.svg" width="44" height="44" alt="" style="border-radius:10px;flex:none">
+      <div>
+        <h1>Dial</h1>
+        <p>Analyse de paris : corners, tirs cadrés, cartons</p>
+      </div>
+    </div>
+    <nav class="seg" aria-label="Sections">
+      <button type="button" data-view="analyse" aria-pressed="true">Analyser</button>
+      <button type="button" data-view="journal" aria-pressed="false">Journal</button>
+    </nav>
+  </header>
+
+  <!-- Aide à l'installation : cachée quand Dial est déjà installé -->
+  <section class="card install" id="install" hidden>
+    <p class="eyebrow">Installer Dial</p>
+    <div id="install-android" hidden>
+      <p>Ajoutez Dial à votre écran d'accueil : il s'ouvrira comme une application, même sans connexion.</p>
+      <div class="actions" style="margin-top:6px">
+        <button class="btn" id="install-btn" type="button">Installer Dial</button>
+        <button class="btn ghost" data-dismiss type="button">Plus tard</button>
+      </div>
+    </div>
+    <div id="install-ios" hidden>
+      <p>Sur iPhone, l'installation se fait depuis Safari :</p>
+      <ol>
+        <li>Touchez le bouton Partager (le carré avec une flèche vers le haut).</li>
+        <li>Choisissez « Sur l'écran d'accueil ».</li>
+        <li>Touchez « Ajouter ». L'icône Dial apparaît sur l'écran d'accueil.</li>
+      </ol>
+      <div class="actions" style="margin-top:6px">
+        <button class="btn ghost" data-dismiss type="button">J'ai compris</button>
+      </div>
+    </div>
+  </section>
+
+  <main id="view-analyse">
+    <div class="notice">Les chiffres ci-dessous sont des exemples. Remplacez-les par vos propres moyennes avant de vous fier à un résultat.</div>
+
+    <form id="form-a" class="card stack" autocomplete="off" novalidate>
+      <p class="eyebrow">1 · Match</p>
+      <div class="grid2">
+        <div class="field">
+          <label class="lbl" for="nameA">Équipe à domicile</label>
+          <input id="nameA" class="txt" value="Équipe A" maxlength="40">
+        </div>
+        <div class="field">
+          <label class="lbl" for="nameB">Équipe à l’extérieur</label>
+          <input id="nameB" class="txt" value="Équipe B" maxlength="40">
+        </div>
+      </div>
+
+      <p class="eyebrow">2 · Moyennes par match</p>
+      <div class="stats">
+        <span></span>
+        <span class="hd">Domicile</span>
+        <span class="hd">Extérieur</span>
+
+        <span class="name">Corners pour</span>
+        <input id="a-cf" inputmode="decimal" value="6,1" aria-label="Corners pour, domicile">
+        <input id="b-cf" inputmode="decimal" value="5,2" aria-label="Corners pour, extérieur">
+
+        <span class="name">Corners concédés</span>
+        <input id="a-ca" inputmode="decimal" value="4,2" aria-label="Corners concédés, domicile">
+        <input id="b-ca" inputmode="decimal" value="5,0" aria-label="Corners concédés, extérieur">
+
+        <span class="name">Tirs cadrés pour</span>
+        <input id="a-sf" inputmode="decimal" value="5,4" aria-label="Tirs cadrés pour, domicile">
+        <input id="b-sf" inputmode="decimal" value="4,1" aria-label="Tirs cadrés pour, extérieur">
+
+        <span class="name">Tirs cadrés concédés</span>
+        <input id="a-sa" inputmode="decimal" value="3,9" aria-label="Tirs cadrés concédés, domicile">
+        <input id="b-sa" inputmode="decimal" value="4,8" aria-label="Tirs cadrés concédés, extérieur">
+
+        <span class="name">Cartons donnés</span>
+        <input id="a-k" inputmode="decimal" value="2,1" aria-label="Cartons donnés, domicile">
+        <input id="b-k" inputmode="decimal" value="2,6" aria-label="Cartons donnés, extérieur">
+      </div>
+
+      <p class="eyebrow">3 · Marché et cotes du bookmaker</p>
+      <div class="grid2">
+        <div class="field">
+          <label class="lbl" for="market">Marché</label>
+          <select id="market">
+            <option value="corners">Corners</option>
+            <option value="shots">Tirs cadrés</option>
+            <option value="cards">Cartons</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="lbl" for="line">Ligne</label>
+          <input id="line" inputmode="decimal" value="9,5">
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label class="lbl" for="odds-over">Cote « Plus de »</label>
+          <input id="odds-over" inputmode="decimal" value="1,90">
+        </div>
+        <div class="field">
+          <label class="lbl" for="odds-under">Cote « Moins de »</label>
+          <input id="odds-under" inputmode="decimal" value="1,90">
+        </div>
+      </div>
+      <div class="field">
+        <label class="lbl" for="min-edge">Avantage minimal pour signaler une valeur (points de %)</label>
+        <input id="min-edge" inputmode="decimal" value="3">
+      </div>
+      <div class="actions" style="margin-top:0">
+        <button class="btn ghost small" id="reset-a" type="button">Remettre les exemples</button>
+      </div>
+    </form>
+
+    <div id="result"></div>
+  </main>
+
+  <main id="view-journal" hidden>
+    <div class="notice" id="journal-off" hidden>Le stockage est bloqué sur ce navigateur (navigation privée ?). Les paris ne pourront pas être enregistrés.</div>
+
+    <form id="form-j" class="card stack" autocomplete="off" novalidate>
+      <p class="eyebrow">Nouveau pari</p>
+      <div class="grid2">
+        <div class="field">
+          <label class="lbl" for="j-date">Date</label>
+          <input id="j-date" type="date">
+        </div>
+        <div class="field">
+          <label class="lbl" for="j-status">Statut</label>
+          <select id="j-status">
+            <option>En attente</option>
+            <option>Gagné</option>
+            <option>Perdu</option>
+            <option>Remboursé</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label class="lbl" for="j-match">Match</label>
+        <input id="j-match" class="txt" maxlength="80" placeholder="Équipe A – Équipe B">
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label class="lbl" for="j-market">Marché</label>
+          <select id="j-market">
+            <option>Corners</option>
+            <option>Tirs cadrés</option>
+            <option>Cartons</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="lbl" for="j-side">Sélection</label>
+          <select id="j-side">
+            <option>Plus de</option>
+            <option>Moins de</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label class="lbl" for="j-line">Ligne</label>
+          <input id="j-line" inputmode="decimal" value="9,5">
+        </div>
+        <div class="field">
+          <label class="lbl" for="j-odds">Cote</label>
+          <input id="j-odds" inputmode="decimal" value="1,90">
+        </div>
+      </div>
+      <div class="field">
+        <label class="lbl" for="j-stake">Mise</label>
+        <input id="j-stake" inputmode="decimal" placeholder="0,00">
+      </div>
+      <div class="actions">
+        <button class="btn" id="j-save" type="submit">Ajouter au journal</button>
+      </div>
+      <p class="msg" id="j-msg" role="status"></p>
+    </form>
+
+    <section class="card stack">
+      <p class="eyebrow">Bilan</p>
+      <div class="tiles" id="tiles"></div>
+    </section>
+
+    <section class="card">
+      <p class="eyebrow">Paris enregistrés</p>
+      <p class="empty" id="empty" hidden>Aucun pari enregistré pour le moment. Ajoutez votre premier pari avec le formulaire ci-dessus : il apparaîtra ici et le bilan se calculera automatiquement.</p>
+      <ul class="bets" id="bets" hidden></ul>
+      <p class="foot">Ce journal reste sur ce téléphone : rien n’est envoyé sur internet.</p>
+    </section>
+
+    <section class="card stack">
+      <p class="eyebrow">Sauvegarde</p>
+      <p class="foot" style="margin:0">Si vous supprimez Dial ou changez de téléphone, le journal est perdu. Exportez-le régulièrement (fichier à garder dans vos Fichiers, Drive ou e-mail), puis importez-le sur le nouveau téléphone.</p>
+      <div class="actions" style="margin-top:0">
+        <button class="btn ghost" id="export" type="button">Exporter le journal</button>
+        <button class="btn ghost" id="import" type="button">Importer une sauvegarde</button>
+        <input id="import-file" type="file" accept="application/json,.json" hidden>
+      </div>
+      <p class="msg" id="backup-msg" role="status"></p>
+    </section>
+  </main>
+
+  <footer class="foot">Dial estime des probabilités à partir de moyennes passées. Aucune estimation ne garantit un gain. Ne pariez que ce que vous pouvez vous permettre de perdre.</footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+  const MARKETS = { corners: 'Corners', shots: 'Tirs cadrés', cards: 'Cartons' };
+  const STATUSES = ['En attente', 'Gagné', 'Perdu', 'Remboursé'];
+  const KEY_BETS = 'dial.bets.v1';
+  const KEY_INPUTS = 'dial.inputs.v1';
+  const KEY_INSTALL = 'dial.install.dismissed';
+
+  const num = (v) => {
+    const x = parseFloat(String(v).trim().replace(',', '.'));
+    return Number.isFinite(x) ? x : NaN;
+  };
+  const fmt = (n, d = 2) =>
+    Number.isFinite(n) ? n.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }) : '–';
+  const pct = (p, d = 1) => (Number.isFinite(p) ? fmt(p * 100, d) + ' %' : '–');
+  const sgn = (v, d = 1) => (v < 0 ? '−' : '+') + fmt(Math.abs(v), d);
+  const clampPct = (p) => (Math.max(0, Math.min(1, p)) * 100).toFixed(1);
+  const esc = (s) =>
+    String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* ---------- Stockage local (protégé : marche aussi si le navigateur le bloque) ---------- */
+
+  const store = {
+    ok: (() => {
+      try {
+        localStorage.setItem('dial.test', '1');
+        localStorage.removeItem('dial.test');
+        return true;
+      } catch (e) {
+        return false;
+      }
+    })(),
+    get(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw == null ? fallback : JSON.parse(raw);
+      } catch (e) {
+        return fallback;
+      }
+    },
+    set(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    },
+  };
+
+  // Demande au téléphone de ne pas effacer les données de Dial pour libérer de la place
+  if (navigator.storage && navigator.storage.persist) {
+    navigator.storage.persist().catch(() => {});
+  }
+
+  // Construit un élément sans innerHTML pour les textes saisis par l'utilisateur.
+  function h(tag, attrs = {}, ...kids) {
+    const node = document.createElement(tag);
+    for (const [key, val] of Object.entries(attrs)) {
+      if (key === 'text') node.textContent = val;
+      else if (key === 'class') node.className = val;
+      else node.setAttribute(key, val);
+    }
+    for (const kid of kids.flat()) {
+      if (kid == null || kid === false) continue;
+      node.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+    }
+    return node;
+  }
+
+  // Loi de Poisson : P(X <= k) pour une moyenne lambda.
+  function poissonCdf(k, lambda) {
+    let term = Math.exp(-lambda);
+    let sum = term;
+    for (let i = 1; i <= k; i++) {
+      term *= lambda / i;
+      sum += term;
+    }
+    return Math.min(1, sum);
+  }
+
+  function show(view) {
+    $$('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+    $('#view-analyse').hidden = view !== 'analyse';
+    $('#view-journal').hidden = view !== 'journal';
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- Analyse ---------- */
+
+  const INPUT_IDS = ['nameA', 'nameB', 'a-cf', 'b-cf', 'a-ca', 'b-ca', 'a-sf', 'b-sf', 'a-sa', 'b-sa',
+    'a-k', 'b-k', 'market', 'line', 'odds-over', 'odds-under', 'min-edge'];
+  const DEFAULTS = Object.fromEntries(INPUT_IDS.map((id) => [id, $('#' + id).value]));
+
+  function restoreInputs() {
+    const saved = store.get(KEY_INPUTS, null);
+    if (!saved || typeof saved !== 'object') return;
+    for (const id of INPUT_IDS) {
+      if (typeof saved[id] === 'string') $('#' + id).value = saved[id];
+    }
+    if (!MARKETS[$('#market').value]) $('#market').value = 'corners';
+  }
+
+  function saveInputs() {
+    store.set(KEY_INPUTS, Object.fromEntries(INPUT_IDS.map((id) => [id, $('#' + id).value])));
+  }
+
+  let lastResult = null;
+  let lastHtml = '';
+
+  function readStats() {
+    const v = (id) => num($('#' + id).value);
+    const side = (p) => ({ cf: v(p + '-cf'), ca: v(p + '-ca'), sf: v(p + '-sf'), sa: v(p + '-sa'), k: v(p + '-k') });
+    return {
+      names: {
+        A: $('#nameA').value.trim() || 'Équipe domicile',
+        B: $('#nameB').value.trim() || 'Équipe extérieur',
+      },
+      A: side('a'),
+      B: side('b'),
+    };
+  }
+
+  function lambdas(s, market) {
+    const A = s.A;
+    const B = s.B;
+    if (market === 'corners') return { lh: (A.cf + B.ca) / 2, la: (B.cf + A.ca) / 2 };
+    if (market === 'shots') return { lh: (A.sf + B.sa) / 2, la: (B.sf + A.sa) / 2 };
+    return { lh: A.k, la: B.k };
+  }
+
+  function analyse() {
+    const out = $('#result');
+    const s = readStats();
+    const market = $('#market').value;
+    const line = num($('#line').value);
+    const oOver = num($('#odds-over').value);
+    const oUnder = num($('#odds-under').value);
+    const minEdge = num($('#min-edge').value) / 100;
+    const need = market === 'corners' ? ['cf', 'ca'] : market === 'shots' ? ['sf', 'sa'] : ['k'];
+
+    const issues = [];
+    if (['A', 'B'].some((t) => need.some((f) => !(s[t][f] >= 0)))) {
+      issues.push('Renseignez les statistiques du marché choisi, avec des nombres positifs.');
+    }
+    if (!(line > 0)) {
+      issues.push('Indiquez la ligne, par exemple 9,5.');
+    } else if (Math.abs(line - Math.floor(line) - 0.5) > 1e-9) {
+      issues.push('Utilisez une ligne en ,5 (par exemple 9,5). Une ligne entière peut rembourser la mise, ce cas n’est pas calculé.');
+    }
+    if (!(oOver > 1) || !(oUnder > 1)) issues.push('Les deux cotes doivent être supérieures à 1.');
+    if (!(minEdge >= 0)) issues.push('Le seuil d’avantage doit être positif ou nul.');
+
+    if (issues.length) {
+      lastResult = null;
+      lastHtml = '';
+      out.innerHTML = `<div class="notice">${issues.map(esc).join('<br>')}</div>`;
+      return;
+    }
+
+    const { lh, la } = lambdas(s, market);
+    const lam = lh + la;
+    const pUnder = poissonCdf(Math.floor(line), lam);
+    const pOver = 1 - pUnder;
+    const iO = 1 / oOver;
+    const iU = 1 / oUnder;
+    const tot = iO + iU;
+    const sides = [
+      { side: 'Plus de', p: pOver, f: iO / tot, odds: oOver },
+      { side: 'Moins de', p: pUnder, f: iU / tot, odds: oUnder },
+    ].map((x) => ({ ...x, ev: x.p * x.odds - 1, edge: x.p - x.f }));
+    const best = sides[0].ev >= sides[1].ev ? sides[0] : sides[1];
+
+    lastResult = { names: s.names, market, line, lh, la, lam, sides, best, margin: tot - 1, minEdge };
+    renderResult(lastResult);
+  }
+
+  function renderResult(r) {
+    const { names, market, line, lh, la, lam, sides, best, margin } = r;
+    const verdict =
+      best.ev > 0 && best.edge >= r.minEdge
+        ? ['value', 'Valeur détectée']
+        : best.ev > 0
+          ? ['warn', 'Avantage faible']
+          : ['none', 'Pas de valeur'];
+
+    const sideHtml = (x) => {
+      const isBest = x === best;
+      return `
+        <div class="side">
+          <div class="sidehead">
+            <h3>${x.side} ${fmt(line, 1)}</h3>
+            ${isBest ? '<span class="lbl">Meilleur côté</span>' : ''}
+          </div>
+          <dl class="kv">
+            <dt>Probabilité estimée</dt><dd>${pct(x.p)}</dd>
+            <dt>Probabilité implicite, marge retirée</dt><dd>${pct(x.f)}</dd>
+            <dt>Cote saisie</dt><dd>${fmt(x.odds, 2)}</dd>
+            <dt>Avantage</dt><dd>${sgn(x.edge * 100)} pts</dd>
+            <dt>Espérance par unité misée</dt><dd class="${x.ev >= 0 ? 'ev-pos' : 'ev-neg'}">${sgn(x.ev * 100)} %</dd>
+          </dl>
+          <div class="gauge" role="img" aria-label="${x.side} ${fmt(line, 1)} : estimation ${pct(x.p)}, implicite ${pct(x.f)}">
+            <div class="model" style="width: ${clampPct(x.p)}%"></div>
+            <div class="fair" style="left: ${clampPct(x.f)}%"></div>
+          </div>
+          <div class="gauge-scale"><span>0 %</span><span>50 %</span><span>100 %</span></div>
+        </div>`;
+    };
+
+    const html = `
+      <section class="card" aria-live="polite">
+        <p class="eyebrow">Estimation · ${MARKETS[market]}</p>
+        <h2>${esc(names.A)} – ${esc(names.B)}</h2>
+        <p class="total">Total attendu : <strong>${fmt(lam, 2)}</strong> (${esc(names.A)} ${fmt(lh, 2)}, ${esc(names.B)} ${fmt(la, 2)})</p>
+        <div class="verdict"><span class="pill ${verdict[0]}">${verdict[1]}</span></div>
+        ${sides.map(sideHtml).join('')}
+        <p class="foot">Marge du bookmaker sur ce marché : ${pct(margin)}. Le modèle ne tient compte ni des blessures, ni de la forme récente, ni de l’arbitre.</p>
+        <div class="actions">
+          <button class="btn ghost" id="to-journal" type="button">Ajouter ce pari au journal</button>
+        </div>
+      </section>
+      <details class="card">
+        <summary>Comment Dial calcule</summary>
+        <ul>
+          <li>Corners et tirs cadrés : le total attendu du domicile combine ses valeurs « pour » et les valeurs « concédées » de l’extérieur, divisées par 2. Même calcul pour l’extérieur.</li>
+          <li>Cartons : le total attendu est la somme des cartons donnés en moyenne par chaque équipe.</li>
+          <li>Probabilités : loi de Poisson appliquée au total attendu. Les corners et les cartons sont plus dispersés que ne le prévoit ce modèle, donc les probabilités extrêmes sont moins fiables.</li>
+          <li>Probabilité implicite : 1 ÷ cote, puis ramenée à 100 % pour retirer la marge du bookmaker.</li>
+          <li>Espérance : probabilité estimée × cote − 1, par unité misée. Elle n’est positive que si votre estimation est meilleure que celle du bookmaker.</li>
+          <li>Seules les lignes en ,5 sont calculées : une ligne entière peut rembourser la mise, ce cas n’est pas modélisé.</li>
+        </ul>
+      </details>`;
+    // Ne remplace la carte que si le résultat a changé (garde les boutons stables)
+    if (html !== lastHtml) {
+      $('#result').innerHTML = html;
+      lastHtml = html;
+    }
+  }
+
+  function toJournal() {
+    const r = lastResult;
+    if (!r) return;
+    $('#j-match').value = `${r.names.A} – ${r.names.B}`;
+    $('#j-market').value = MARKETS[r.market];
+    $('#j-side').value = r.best.side;
+    $('#j-line').value = fmt(r.line, 1);
+    $('#j-odds').value = fmt(r.best.odds, 2);
+    show('journal');
+    $('#j-stake').focus();
+  }
+
+  /* ---------- Journal (enregistré sur le téléphone) ---------- */
+
+  let bets = [];
+  const msgTimers = {};
+
+  const today = () => {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  };
+
+  const newId = () =>
+    (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+
+  function setDefaults() {
+    $('#j-date').value = today();
+    $('#j-status').value = 'En attente';
+  }
+
+  function flash(id, text) {
+    const m = $('#' + id);
+    m.textContent = text;
+    clearTimeout(msgTimers[id]);
+    msgTimers[id] = setTimeout(() => { m.textContent = ''; }, 6000);
+  }
+
+  // Remet chaque pari dans un format sûr (données importées ou anciennes)
+  function normalize(d) {
+    if (!d || typeof d !== 'object') return null;
+    const b = {
+      id: typeof d.id === 'string' && d.id ? d.id : newId(),
+      date: String(d.date || ''),
+      match: String(d.match || '').slice(0, 80),
+      market: String(d.market || ''),
+      side: String(d.side || ''),
+      line: Number(d.line),
+      odds: Number(d.odds),
+      stake: Number(d.stake),
+      status: STATUSES.includes(d.status) ? d.status : 'En attente',
+      createdAt: String(d.createdAt || ''),
+    };
+    if (!(b.odds > 1) || !(b.stake > 0)) return null;
+    return b;
+  }
+
+  function sortBets(list) {
+    return list.sort((a, b) =>
+      a.date === b.date ? (b.createdAt > a.createdAt ? 1 : -1) : (b.date > a.date ? 1 : -1));
+  }
+
+  function loadBets() {
+    const raw = store.get(KEY_BETS, []);
+    bets = sortBets((Array.isArray(raw) ? raw : []).map(normalize).filter(Boolean));
+  }
+
+  function persist() {
+    return store.set(KEY_BETS, bets);
+  }
+
+  function profitOf(b) {
+    if (b.status === 'Gagné') return b.stake * (b.odds - 1);
+    if (b.status === 'Perdu') return -b.stake;
+    return 0;
+  }
+
+  function renderStats(list) {
+    const settled = list.filter((b) => b.status === 'Gagné' || b.status === 'Perdu');
+    const staked = settled.reduce((s, b) => s + b.stake, 0);
+    const profit = settled.reduce((s, b) => s + profitOf(b), 0);
+    const wins = settled.filter((b) => b.status === 'Gagné').length;
+    const pending = list.filter((b) => b.status === 'En attente').length;
+    const tone = profit >= 0 ? 'ev-pos' : 'ev-neg';
+    const tiles = [
+      ['Bénéfice net', settled.length ? sgn(profit, 2) : '–', settled.length ? tone : ''],
+      ['ROI', staked > 0 ? sgn((profit / staked) * 100, 1) + ' %' : '–', staked > 0 ? tone : ''],
+      ['Réussite', settled.length ? fmt((wins / settled.length) * 100, 0) + ' %' : '–', ''],
+      ['En attente', String(pending), ''],
+    ];
+    $('#tiles').replaceChildren(
+      ...tiles.map(([label, value, cls]) =>
+        h('div', { class: 'tile' },
+          h('span', { class: 'lbl', text: label }),
+          h('strong', { class: 'tv ' + cls, text: value })))
+    );
+  }
+
+  function betRow(b) {
+    const settled = b.status === 'Gagné' || b.status === 'Perdu';
+    const gain = profitOf(b);
+
+    const status = h('select', { 'aria-label': 'Statut du pari' },
+      STATUSES.map((s) => h('option', { value: s, text: s })));
+    status.value = b.status;
+    status.addEventListener('change', () => {
+      const before = b.status;
+      b.status = status.value;
+      if (!persist()) {
+        b.status = before;
+        status.value = before;
+        flash('j-msg', 'Enregistrement impossible : le stockage du téléphone est plein ou bloqué.');
+      }
+      render();
+    });
+
+    let armed = false;
+    let armTimer = null;
+    const del = h('button', { type: 'button', class: 'btn ghost small', text: 'Supprimer' });
+    del.addEventListener('click', () => {
+      if (!armed) {
+        armed = true;
+        del.textContent = 'Confirmer la suppression';
+        armTimer = setTimeout(() => { armed = false; del.textContent = 'Supprimer'; }, 4000);
+        return;
+      }
+      clearTimeout(armTimer);
+      const before = bets;
+      bets = bets.filter((x) => x.id !== b.id);
+      if (!persist()) {
+        bets = before;
+        flash('j-msg', 'Suppression impossible pour le moment. Réessayez.');
+      }
+      render();
+    });
+
+    return h('li', { class: 'bet' },
+      h('div', { class: 'bet-top' },
+        h('span', { class: 'bet-match', text: b.match || 'Sans nom' }),
+        h('span', { class: 'bet-meta', text: b.date })),
+      h('div', { class: 'bet-meta', text: `${b.market} · ${b.side} ${fmt(b.line, 1)}` }),
+      h('div', { class: 'bet-nums' },
+        h('span', { text: `Cote ${fmt(b.odds, 2)}` }),
+        h('span', { text: `Mise ${fmt(b.stake, 2)}` }),
+        h('span', {
+          class: settled ? (gain >= 0 ? 'ev-pos' : 'ev-neg') : '',
+          text: settled ? `Gain ${sgn(gain, 2)}` : 'Gain –',
+        })),
+      h('div', { class: 'bet-ctl' }, status, del));
+  }
+
+  function render() {
+    $('#bets').replaceChildren(...bets.map(betRow));
+    $('#bets').hidden = bets.length === 0;
+    $('#empty').hidden = bets.length > 0;
+    renderStats(bets);
+  }
+
+  function saveBet(e) {
+    e.preventDefault();
+    const data = {
+      id: newId(),
+      date: $('#j-date').value,
+      match: $('#j-match').value.trim(),
+      market: $('#j-market').value,
+      side: $('#j-side').value,
+      line: num($('#j-line').value),
+      odds: num($('#j-odds').value),
+      stake: num($('#j-stake').value),
+      status: $('#j-status').value,
+      createdAt: new Date().toISOString(),
+    };
+    const issues = [];
+    if (!data.match) issues.push('Indiquez le match.');
+    if (!data.date) issues.push('Indiquez la date.');
+    if (!(data.line > 0)) issues.push('Indiquez la ligne.');
+    if (!(data.odds > 1)) issues.push('La cote doit être supérieure à 1.');
+    if (!(data.stake > 0)) issues.push('Indiquez la mise.');
+    if (issues.length) {
+      flash('j-msg', issues.join(' '));
+      return;
+    }
+    bets = sortBets([data, ...bets]);
+    if (!persist()) {
+      bets = bets.filter((x) => x.id !== data.id);
+      flash('j-msg', 'Enregistrement impossible : le stockage du téléphone est plein ou bloqué.');
+      return;
+    }
+    $('#j-match').value = '';
+    $('#j-stake').value = '';
+    render();
+    flash('j-msg', 'Pari ajouté au journal.');
+  }
+
+  /* ---------- Sauvegarde : export et import ---------- */
+
+  async function exportBets() {
+    if (!bets.length) {
+      flash('backup-msg', 'Le journal est vide : rien à exporter.');
+      return;
+    }
+    const payload = JSON.stringify({ app: 'dial', version: 1, exportedAt: new Date().toISOString(), bets }, null, 2);
+    const name = `dial-journal-${today()}.json`;
+    const file = new File([payload], name, { type: 'application/json' });
+
+    // Sur téléphone : feuille de partage (Fichiers, Drive, e-mail…)
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: 'Sauvegarde Dial' });
+        flash('backup-msg', `Sauvegarde de ${bets.length} pari(s) prête.`);
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    const url = URL.createObjectURL(file);
+    const a = h('a', { href: url, download: name });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    flash('backup-msg', `Fichier ${name} téléchargé (${bets.length} pari(s)).`);
+  }
+
+  function importBets(file) {
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      flash('backup-msg', 'Fichier trop gros pour être une sauvegarde Dial.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      let data;
+      try {
+        data = JSON.parse(String(reader.result));
+      } catch (e) {
+        flash('backup-msg', 'Ce fichier n’est pas une sauvegarde Dial valide.');
+        return;
+      }
+      const list = Array.isArray(data) ? data : data && data.app === 'dial' && Array.isArray(data.bets) ? data.bets : null;
+      if (!list) {
+        flash('backup-msg', 'Ce fichier n’est pas une sauvegarde Dial valide.');
+        return;
+      }
+      const incoming = list.map(normalize).filter(Boolean);
+      const known = new Set(bets.map((b) => b.id));
+      const added = incoming.filter((b) => !known.has(b.id));
+      const before = bets;
+      bets = sortBets([...bets, ...added]);
+      if (!persist()) {
+        bets = before;
+        flash('backup-msg', 'Import impossible : le stockage du téléphone est plein ou bloqué.');
+        return;
+      }
+      render();
+      const skipped = incoming.length - added.length;
+      flash('backup-msg', `${added.length} pari(s) importé(s)` + (skipped ? `, ${skipped} déjà présent(s).` : '.'));
+    };
+    reader.onerror = () => flash('backup-msg', 'Lecture du fichier impossible.');
+    reader.readAsText(file);
+  }
+
+  /* ---------- Installation sur l'écran d'accueil ---------- */
+
+  function setupInstall() {
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (standalone || store.get(KEY_INSTALL, false)) return;
+
+    const box = $('#install');
+    const ua = navigator.userAgent;
+    const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    let deferred = null;
+
+    const hide = () => { box.hidden = true; };
+    $$('#install [data-dismiss]').forEach((b) => b.addEventListener('click', () => {
+      store.set(KEY_INSTALL, true);
+      hide();
+    }));
+
+    if (isIOS) {
+      box.hidden = false;
+      $('#install-ios').hidden = false;
+      return;
+    }
+
+    // Android (Chrome, Edge, Samsung Internet) : vrai bouton d'installation
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferred = e;
+      box.hidden = false;
+      $('#install-android').hidden = false;
+    });
+    $('#install-btn').addEventListener('click', async () => {
+      if (!deferred) return;
+      deferred.prompt();
+      try { await deferred.userChoice; } catch (e) { /* rien */ }
+      deferred = null;
+      hide();
+    });
+    window.addEventListener('appinstalled', hide);
+  }
+
+  /* ---------- Câblage ---------- */
+
+  restoreInputs();
+  $('#form-a').addEventListener('submit', (e) => e.preventDefault());
+  // « input » suffit (listes comprises). Recalculer aussi sur « change » remplaçait le bouton
+  // « Ajouter ce pari au journal » au moment où on le touchait, et le toucher était perdu.
+  $('#form-a').addEventListener('input', () => { analyse(); saveInputs(); });
+  $('#reset-a').addEventListener('click', () => {
+    for (const id of INPUT_IDS) $('#' + id).value = DEFAULTS[id];
+    saveInputs();
+    analyse();
+  });
+  $('#result').addEventListener('click', (e) => {
+    if (e.target.closest('#to-journal')) toJournal();
+  });
+  $$('.seg button').forEach((b) => b.addEventListener('click', () => show(b.dataset.view)));
+  $('#form-j').addEventListener('submit', saveBet);
+  $('#export').addEventListener('click', exportBets);
+  $('#import').addEventListener('click', () => $('#import-file').click());
+  $('#import-file').addEventListener('change', (e) => {
+    importBets(e.target.files && e.target.files[0]);
+    e.target.value = '';
+  });
+
+  if (!store.ok) {
+    $('#journal-off').hidden = false;
+    $$('#form-j input, #form-j select, #form-j button, #import').forEach((el) => { el.disabled = true; });
+  }
+
+  setDefaults();
+  analyse();
+  loadBets();
+  render();
+  setupInstall();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/dial/sw.js', { scope: '/dial/' }).catch(() => {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
