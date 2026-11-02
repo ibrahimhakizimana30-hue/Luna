@@ -1,6 +1,0 @@
-# Configuration du site Netlify « dial-paris » (dossier de base : public/dial).
-# Netlify lit ce fichier avant celui de Luna à la racine : Dial n'a rien à construire,
-# les fichiers de ce dossier sont publiés tels quels.
-[build]
-  publish = "."
-  command = ""
