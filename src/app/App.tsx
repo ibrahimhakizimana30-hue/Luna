@@ -270,14 +270,15 @@ export default function App() {
         const remaining = Math.max(0, 7 - diffDays);
         setTrialDaysRemaining(remaining);
 
-        if (remaining === 0) {
+        // Demande KYC déjà envoyée : la fenêtre, fermée par « Continuer », ne revient pas
+        if (remaining === 0 && kycStatus !== 'pending') {
           setShowTrialExpired(true);
         }
       }, 3600000); // Vérifier toutes les heures
 
       return () => clearInterval(interval);
     }
-  }, [isKYCVerified, trialStartDate]);
+  }, [isKYCVerified, trialStartDate, kycStatus]);
 
   const handleCloseTutorial = () => {
     setShowTutorial(false);
@@ -481,7 +482,11 @@ export default function App() {
         />
       )}
       {showTutorial && <Tutorial onClose={handleCloseTutorial} />}
-      {showTrialExpired && <TrialExpiredModal onVerify={handleStartKYC} kycPending={kycStatus === 'pending'} />}
+      {showTrialExpired && <TrialExpiredModal
+          onVerify={handleStartKYC}
+          onClose={() => setShowTrialExpired(false)}
+          kycPending={kycStatus === 'pending'}
+        />}
 
       {/* Bannière période d'essai */}
       {!isKYCVerified && (
