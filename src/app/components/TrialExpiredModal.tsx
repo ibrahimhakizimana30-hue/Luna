@@ -1,6 +1,14 @@
 import { AlertCircle, Lock } from 'lucide-react';
 
-export function TrialExpiredModal({ onVerify, kycPending = false }: { onVerify: () => void; kycPending?: boolean }) {
+export function TrialExpiredModal({
+  onVerify,
+  onClose,
+  kycPending = false,
+}: {
+  onVerify: () => void;
+  onClose: () => void;
+  kycPending?: boolean;
+}) {
   if (kycPending) {
     return (
       <div className="fixed inset-0 bg-black/50 flex items-start justify-center z-50 p-4 overflow-y-auto">
@@ -13,6 +21,13 @@ export function TrialExpiredModal({ onVerify, kycPending = false }: { onVerify: 
             Votre période d'essai est terminée et vos documents sont en cours d'examen (24 à 48 h).
             Les envois d'argent seront de nouveau possibles dès la validation de votre identité.
           </p>
+          <p className="text-gray-600 mt-3">Messages, appels et le reste de Luna restent disponibles.</p>
+          <button
+            onClick={onClose}
+            className="mt-6 w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-4 rounded-xl font-semibold"
+          >
+            Continuer
+          </button>
         </div>
       </div>
     );
