@@ -9,7 +9,7 @@
   "icon": "./assets/icon.png",
   "splash": {
     "image": "./assets/splash.png",
-    "backgroundColor": "#6366f1"
+    "backgroundColor": "#064e27"
   },
   "platforms": ["android"],
   "android": {
@@ -27,9 +27,9 @@
     ],
     "adaptiveIcon": {
       "foregroundImage": "./assets/adaptive-icon.png",
-      "backgroundColor": "#6366f1"
+      "backgroundColor": "#064e27"
     }
   },
-  "primaryColor": "#6366f1",
+  "primaryColor": "#064e27",
   "backgroundColor": "#f5f3ff"
 }
