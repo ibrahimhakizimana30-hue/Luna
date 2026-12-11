@@ -198,9 +198,21 @@ export default function App() {
         setShowTutorial(true);
       }
     } catch (e) {
-      setLoadError(e instanceof Error ? e.message : 'Connexion au serveur impossible');
+      if (!navigator.onLine) {
+        setLoadError('Pas de connexion internet. Luna a besoin d\'internet pour ouvrir ton compte. Elle réessaiera toute seule dès que la connexion revient.');
+      } else {
+        setLoadError(e instanceof Error ? e.message : 'Connexion au serveur impossible');
+      }
     }
   };
+
+  // Hors connexion au démarrage : réessaie tout seul quand internet revient
+  useEffect(() => {
+    if (!isBackendEnabled || !loadError) return;
+    const retry = () => void loadBackendState();
+    window.addEventListener('online', retry);
+    return () => window.removeEventListener('online', retry);
+  }, [loadError]);
 
   // Vérifier le statut de sécurité et période d'essai au chargement
   useEffect(() => {
@@ -410,7 +422,9 @@ export default function App() {
       <div className="fixed inset-0 bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 flex items-center justify-center p-4">
         <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 text-center">
           <AlertCircle className="w-12 h-12 text-red-600 mx-auto mb-4" />
-          <h2 className="text-xl font-bold text-gray-900 mb-2">Connexion au serveur impossible</h2>
+          <h2 className="text-xl font-bold text-gray-900 mb-2">
+            {navigator.onLine ? 'Connexion au serveur impossible' : 'Pas de connexion'}
+          </h2>
           <p className="text-gray-600 mb-6">{loadError}</p>
           <button
             onClick={loadBackendState}
