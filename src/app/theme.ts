@@ -14,6 +14,7 @@ export const THEMES: { id: LunaTheme; label: string; swatch: string; barColor: s
   },
 ];
 
+// Même clé et mêmes couleurs de barre que le petit script de index.html
 const STORAGE_KEY = 'luna_theme';
 
 export function getTheme(): LunaTheme {

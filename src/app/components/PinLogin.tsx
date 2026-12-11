@@ -145,10 +145,8 @@ export function PinLogin({
     <div className="fixed inset-0 bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 flex items-start justify-center z-50 p-4 overflow-y-auto">
       <div className="my-auto bg-white rounded-2xl shadow-2xl max-w-md w-full p-8">
         <div className="text-center mb-8">
-          <div className="w-20 h-20 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center mx-auto mb-4">
-            <span className="text-4xl">🌙</span>
-          </div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-2">
+          <img src="/icons/icon.svg" alt="" className="w-20 h-20 rounded-full mx-auto mb-4 shadow-lg" />
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">
             Luna
           </h1>
           <p className="text-gray-600">{message}</p>

@@ -85,9 +85,7 @@ export function SignupLogin({ onComplete }: { onComplete: (method: AuthMethod, v
       <div className="my-auto bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
         {/* En-tête */}
         <div className="bg-gradient-to-r from-purple-600 to-blue-600 text-white p-6 sm:p-8 text-center">
-          <div className="w-16 h-16 sm:w-20 sm:h-20 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-3 backdrop-blur">
-            <span className="text-4xl sm:text-5xl">🌙</span>
-          </div>
+          <img src="/icons/icon.svg" alt="" className="w-16 h-16 sm:w-20 sm:h-20 rounded-full mx-auto mb-3 shadow-lg" />
           <h1 className="text-3xl font-bold mb-2">Bienvenue sur Luna</h1>
           <p className="text-sm opacity-90">
             Créez votre compte et profitez de 7 jours d'essai gratuit !

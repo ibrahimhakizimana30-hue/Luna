@@ -214,3 +214,19 @@ html[data-luna-theme='congo'] .luna-balance-card {
 html[data-luna-theme='noir'] .luna-balance-card {
   background: #1f232b;
 }
+
+/* Barre d'onglets du bas : son fond se prolonge sous elle, jusqu'au bord de
+   l'écran. Sur certains Android, Chrome affiche une bande de page sous les
+   éléments collés en bas ; ce prolongement la couvre, pour que rien ne
+   défile sous la barre. Le fond reprend celui de la barre (blanc, ou sombre
+   avec le thème Noir). */
+.luna-bottom-nav::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 50vh;
+  background: inherit;
+  pointer-events: none;
+}

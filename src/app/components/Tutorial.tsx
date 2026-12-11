@@ -74,7 +74,7 @@ export function Tutorial({ onClose }: TutorialProps) {
                 <Icon className="w-10 h-10" />
               </div>
             ) : (
-              <div className="text-6xl mb-4">🌙</div>
+              <img src="/icons/icon.svg" alt="" className="w-20 h-20 rounded-full mb-4 shadow-lg" />
             )}
             <h2 className="text-2xl font-bold">{step.title}</h2>
           </div>
