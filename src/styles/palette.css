@@ -203,3 +203,14 @@ html[data-luna-theme='noir'] .via-blue-900 {
 html[data-luna-theme='noir'] .to-indigo-900 {
   --tw-gradient-to: #0d0f14;
 }
+
+/* Carte du solde de l'écran d'accueil : bleu marine, adaptée à chaque thème */
+.luna-balance-card {
+  background: #0b1f3a;
+}
+html[data-luna-theme='congo'] .luna-balance-card {
+  background: #064e27;
+}
+html[data-luna-theme='noir'] .luna-balance-card {
+  background: #1f232b;
+}
