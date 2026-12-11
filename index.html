@@ -13,8 +13,25 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Luna" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <!-- Fond sombre avant le chargement : pas de flash blanc avant l'écran d'ouverture -->
-    <style>html:not(.luna-ready) { background: #043a1d; }</style>
+    <!-- Fond avant le chargement : pas de flash blanc avant l'écran d'ouverture.
+         En thème Noir il est sombre, pour que la barre d'Android reste sombre aussi. -->
+    <style>
+      html:not(.luna-ready) { background: #043a1d; }
+      html[data-luna-theme='noir']:not(.luna-ready) { background: #0d0f14; }
+    </style>
+    <!-- Applique le thème choisi (Blanc, Noir ou Congo) avant le premier affichage -->
+    <script>
+      (function () {
+        var bars = { blanc: '#6d28d9', noir: '#0d0f14', congo: '#007a37' };
+        try {
+          var t = localStorage.getItem('luna_theme');
+          if (bars[t]) {
+            document.documentElement.setAttribute('data-luna-theme', t);
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', bars[t]);
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
