@@ -1,11 +1,25 @@
 // Service worker de Luna : ouverture rapide et page de secours hors connexion.
 // Il ne met jamais en cache les données du serveur (Supabase) : soldes,
 // transactions et comptes sont toujours lus en direct.
-const CACHE = 'luna-v14';
-const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
+const CACHE = 'luna-v15';
+const SHELL = ['/manifest.webmanifest', '/icons/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png'];
+
+// Garde la page principale ET tous les fichiers qu'elle charge (scripts, styles),
+// pour que Luna s'ouvre même sans connexion juste après une mise à jour.
+async function precache() {
+  const cache = await caches.open(CACHE);
+  await cache.addAll(SHELL);
+  const page = await fetch('/', { cache: 'reload' });
+  if (!page.ok) throw new Error('Page principale indisponible');
+  const html = await page.clone().text();
+  const files = new Set();
+  for (const match of html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)) files.add(match[1]);
+  await cache.addAll([...files]);
+  await cache.put('/', page);
+}
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)));
+  event.waitUntil(precache());
   self.skipWaiting();
 });
 
