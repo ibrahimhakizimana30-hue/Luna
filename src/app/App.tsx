@@ -461,7 +461,7 @@ export default function App() {
       />
     )}
     {/* Verrouillé : l'application reste ouverte (appel en cours, onglet) mais n'est plus affichée */}
-    <div className={`size-full bg-gray-50 overflow-auto ${isLocked ? 'hidden' : ''}`}>
+    <div className={`size-full bg-gray-50 overflow-y-auto overflow-x-hidden ${isLocked ? 'hidden' : ''}`}>
       {/* Ruban aux couleurs du drapeau du Congo */}
       <div className="luna-ribbon" />
       {showAdmin && <AdminKyc onClose={() => setShowAdmin(false)} />}
@@ -502,23 +502,23 @@ export default function App() {
         onDismiss={handleDismissNotification}
         onView={handleViewMessage}
       />
-      <div className="max-w-7xl mx-auto p-6 pb-28 space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
+      <div className="max-w-7xl mx-auto px-4 pt-4 sm:px-6 sm:pt-6 pb-28 space-y-6">
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
             <div className="flex items-center gap-1">
-              <h1 className="text-3xl font-bold text-gray-900">Luna</h1>
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Luna</h1>
               <ThemePicker />
             </div>
-            <p className="text-sm text-gray-600">Échanges, messages et appels</p>
+            <p className="text-sm text-gray-600 truncate">Échanges, messages et appels</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
             <OfflineIndicator />
             {isBackendEnabled && (
               <button
                 onClick={() => setShowNotifications(true)}
                 title="Notifications"
                 aria-label="Notifications"
-                className="w-11 h-11 flex items-center justify-center rounded-xl bg-white border border-gray-200 text-gray-900 hover:bg-gray-100 transition-colors"
+                className="w-9 h-9 sm:w-11 sm:h-11 flex items-center justify-center rounded-lg sm:rounded-xl bg-white border border-gray-200 text-gray-900 hover:bg-gray-100 transition-colors"
               >
                 <Bell className="w-5 h-5" />
               </button>
@@ -527,7 +527,7 @@ export default function App() {
               onClick={() => setShowSecurity(true)}
               title="Verrouillage"
               aria-label="Verrouillage"
-              className="w-11 h-11 flex items-center justify-center rounded-xl bg-white border border-gray-200 text-gray-900 hover:bg-gray-100 transition-colors"
+              className="w-9 h-9 sm:w-11 sm:h-11 flex items-center justify-center rounded-lg sm:rounded-xl bg-white border border-gray-200 text-gray-900 hover:bg-gray-100 transition-colors"
             >
               <Lock className="w-5 h-5" />
             </button>
@@ -536,7 +536,7 @@ export default function App() {
                 onClick={() => setShowAdmin(true)}
                 title="Vérifier les identités"
                 aria-label="Vérifier les identités"
-                className="w-11 h-11 flex items-center justify-center rounded-xl bg-white border border-gray-200 text-gray-900 hover:bg-gray-100 transition-colors"
+                className="w-9 h-9 sm:w-11 sm:h-11 flex items-center justify-center rounded-lg sm:rounded-xl bg-white border border-gray-200 text-gray-900 hover:bg-gray-100 transition-colors"
               >
                 <ShieldCheck className="w-5 h-5" />
               </button>
@@ -546,7 +546,7 @@ export default function App() {
                 onClick={handleLogout}
                 title="Se déconnecter"
                 aria-label="Se déconnecter"
-                className="w-11 h-11 flex items-center justify-center rounded-xl bg-white border border-gray-200 text-gray-900 hover:bg-gray-100 transition-colors"
+                className="w-9 h-9 sm:w-11 sm:h-11 flex items-center justify-center rounded-lg sm:rounded-xl bg-white border border-gray-200 text-gray-900 hover:bg-gray-100 transition-colors"
               >
                 <LogOut className="w-5 h-5" />
               </button>
@@ -624,10 +624,6 @@ export default function App() {
           {!isBackendEnabled && (
             <p>💡 Les actions effectuées hors ligne seront synchronisées automatiquement lors de la reconnexion</p>
           )}
-          <p className="mt-2 space-x-3">
-            <a href="/conditions.html" className="underline">Conditions d'utilisation</a>
-            <a href="/confidentialite.html" className="underline">Confidentialité</a>
-          </p>
         </div>
       </div>
     </div>

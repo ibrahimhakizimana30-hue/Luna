@@ -18,18 +18,21 @@ export function OfflineIndicator() {
   }, []);
 
   return (
-    <div className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium ${
+    <div
+      title={isOnline ? 'En ligne' : 'Mode hors ligne'}
+      aria-label={isOnline ? 'En ligne' : 'Mode hors ligne'}
+      className={`flex items-center gap-2 px-2.5 py-2 sm:px-4 rounded-full text-sm font-medium ${
       isOnline ? 'bg-green-100 text-green-700 border border-green-300' : 'bg-red-100 text-red-700 border border-red-300'
     }`}>
       {isOnline ? (
         <>
           <Wifi className="w-4 h-4" />
-          <span>En ligne</span>
+          <span className="hidden sm:inline">En ligne</span>
         </>
       ) : (
         <>
           <WifiOff className="w-4 h-4" />
-          <span>Mode hors ligne</span>
+          <span className="hidden sm:inline">Mode hors ligne</span>
         </>
       )}
     </div>
