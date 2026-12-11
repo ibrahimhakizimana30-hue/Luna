@@ -12,6 +12,8 @@ import {
   PiggyBank,
   Clock,
   ChevronRight,
+  FileText,
+  Shield,
   type LucideIcon,
 } from 'lucide-react';
 import { getBalance, isBackendEnabled } from '../backend';
@@ -108,6 +110,8 @@ export function DashboardStyle3({
   onNavigate,
   kycVerified = false,
 }: { onNavigate?: (tab: DashboardTab) => void; kycVerified?: boolean } = {}) {
+  const [showMore, setShowMore] = useState(false);
+
   return (
     <div className="space-y-6">
       <BalanceCard kycVerified={kycVerified} />
@@ -117,8 +121,30 @@ export function DashboardStyle3({
         <ActionButton icon={Send} label="Envoyer" primary onClick={() => onNavigate?.('transactions')} />
         <ActionButton icon={MessageCircle} label="Messages" onClick={() => onNavigate?.('messages')} />
         <ActionButton icon={Video} label="Appels" onClick={() => onNavigate?.('calls')} />
-        <ActionButton icon={Plus} label="Plus" />
+        <ActionButton icon={Plus} label="Plus" onClick={() => setShowMore(!showMore)} />
       </div>
+
+      {/* Menu « Plus » : conditions d'utilisation et confidentialité */}
+      {showMore && (
+        <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden divide-y divide-gray-100">
+          {[
+            { href: '/conditions.html', icon: FileText, label: "Conditions d'utilisation" },
+            { href: '/confidentialite.html', icon: Shield, label: 'Confidentialité' },
+          ].map(({ href, icon: Icon, label }) => (
+            <a
+              key={href}
+              href={href}
+              className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-900 hover:bg-gray-50 transition-colors"
+            >
+              <span className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                <Icon className="w-5 h-5" />
+              </span>
+              <span className="flex-1">{label}</span>
+              <ChevronRight className="w-4 h-4 text-gray-400" />
+            </a>
+          ))}
+        </div>
+      )}
 
       {/* Méthodes de paiement (montants fictifs : mode démo uniquement) */}
       {!isBackendEnabled && (
