@@ -596,7 +596,7 @@ export default function App() {
         </div>
 
         {/* Barre de navigation en bas de l'écran */}
-        <nav className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-gray-200" aria-label="Navigation principale">
+        <nav className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-gray-200 pb-[env(safe-area-inset-bottom)]" aria-label="Navigation principale">
           <div className="max-w-3xl mx-auto grid grid-cols-5">
             {([
               { tab: 'home', label: 'Accueil', icon: Home },
