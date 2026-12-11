@@ -461,7 +461,7 @@ export default function App() {
       />
     )}
     {/* Verrouillé : l'application reste ouverte (appel en cours, onglet) mais n'est plus affichée */}
-    <div className={`size-full bg-gradient-to-br from-violet-50 via-purple-50 to-blue-50 overflow-auto ${isLocked ? 'hidden' : ''}`}>
+    <div className={`size-full bg-gray-50 overflow-auto ${isLocked ? 'hidden' : ''}`}>
       {/* Ruban aux couleurs du drapeau du Congo */}
       <div className="luna-ribbon" />
       {showAdmin && <AdminKyc onClose={() => setShowAdmin(false)} />}
@@ -502,14 +502,14 @@ export default function App() {
         onDismiss={handleDismissNotification}
         onView={handleViewMessage}
       />
-      <div className="max-w-7xl mx-auto p-6 space-y-6">
+      <div className="max-w-7xl mx-auto p-6 pb-28 space-y-6">
         <div className="flex items-center justify-between">
           <div>
             <div className="flex items-center gap-1">
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Luna</h1>
+              <h1 className="text-3xl font-bold text-gray-900">Luna</h1>
               <ThemePicker />
             </div>
-            <p className="text-purple-700">Échanges, messages et appels</p>
+            <p className="text-sm text-gray-600">Échanges, messages et appels</p>
           </div>
           <div className="flex items-center gap-2">
             <OfflineIndicator />
@@ -518,7 +518,7 @@ export default function App() {
                 onClick={() => setShowNotifications(true)}
                 title="Notifications"
                 aria-label="Notifications"
-                className="p-2 rounded-full text-purple-700 hover:bg-purple-100 transition-colors"
+                className="w-11 h-11 flex items-center justify-center rounded-xl bg-white border border-gray-200 text-gray-900 hover:bg-gray-100 transition-colors"
               >
                 <Bell className="w-5 h-5" />
               </button>
@@ -527,7 +527,7 @@ export default function App() {
               onClick={() => setShowSecurity(true)}
               title="Verrouillage"
               aria-label="Verrouillage"
-              className="p-2 rounded-full text-purple-700 hover:bg-purple-100 transition-colors"
+              className="w-11 h-11 flex items-center justify-center rounded-xl bg-white border border-gray-200 text-gray-900 hover:bg-gray-100 transition-colors"
             >
               <Lock className="w-5 h-5" />
             </button>
@@ -536,7 +536,7 @@ export default function App() {
                 onClick={() => setShowAdmin(true)}
                 title="Vérifier les identités"
                 aria-label="Vérifier les identités"
-                className="p-2 rounded-full text-purple-700 hover:bg-purple-100 transition-colors"
+                className="w-11 h-11 flex items-center justify-center rounded-xl bg-white border border-gray-200 text-gray-900 hover:bg-gray-100 transition-colors"
               >
                 <ShieldCheck className="w-5 h-5" />
               </button>
@@ -546,7 +546,7 @@ export default function App() {
                 onClick={handleLogout}
                 title="Se déconnecter"
                 aria-label="Se déconnecter"
-                className="p-2 rounded-full text-purple-700 hover:bg-purple-100 transition-colors"
+                className="w-11 h-11 flex items-center justify-center rounded-xl bg-white border border-gray-200 text-gray-900 hover:bg-gray-100 transition-colors"
               >
                 <LogOut className="w-5 h-5" />
               </button>
@@ -577,68 +577,10 @@ export default function App() {
           </div>
         )}
 
-        <div className="bg-white rounded-xl shadow-lg border border-purple-200 overflow-hidden">
+        <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
           <div className="luna-ribbon" />
-          <div className="flex border-b border-purple-100 overflow-x-auto">
-            <button
-              onClick={() => setActiveTab('home')}
-              className={`flex-1 flex items-center justify-center gap-2 px-4 py-4 font-semibold transition-all whitespace-nowrap ${
-                activeTab === 'home'
-                  ? 'bg-gradient-to-r from-blue-50 to-purple-50 text-purple-700 border-b-3 border-purple-600 shadow-sm'
-                  : 'text-purple-600 hover:bg-purple-50/50'
-              }`}
-            >
-              <Home className="w-5 h-5" />
-              Accueil
-            </button>
-            <button
-              onClick={() => setActiveTab('transactions')}
-              className={`flex-1 flex items-center justify-center gap-2 px-4 py-4 font-semibold transition-all whitespace-nowrap ${
-                activeTab === 'transactions'
-                  ? 'bg-gradient-to-r from-blue-50 to-purple-50 text-purple-700 border-b-3 border-purple-600 shadow-sm'
-                  : 'text-purple-600 hover:bg-purple-50/50'
-              }`}
-            >
-              <Wallet className="w-5 h-5" />
-              Transactions
-            </button>
-            <button
-              onClick={() => setActiveTab('savings')}
-              className={`flex-1 flex items-center justify-center gap-2 px-4 py-4 font-semibold transition-all whitespace-nowrap ${
-                activeTab === 'savings'
-                  ? 'bg-gradient-to-r from-blue-50 to-purple-50 text-purple-700 border-b-3 border-purple-600 shadow-sm'
-                  : 'text-purple-600 hover:bg-purple-50/50'
-              }`}
-            >
-              <PiggyBank className="w-5 h-5" />
-              Épargne
-            </button>
-            <button
-              onClick={() => setActiveTab('messages')}
-              className={`flex-1 flex items-center justify-center gap-2 px-4 py-4 font-semibold transition-all whitespace-nowrap ${
-                activeTab === 'messages'
-                  ? 'bg-gradient-to-r from-blue-50 to-purple-50 text-purple-700 border-b-3 border-purple-600 shadow-sm'
-                  : 'text-purple-600 hover:bg-purple-50/50'
-              }`}
-            >
-              <MessageCircle className="w-5 h-5" />
-              Messages
-            </button>
-            <button
-              onClick={() => setActiveTab('calls')}
-              className={`flex-1 flex items-center justify-center gap-2 px-4 py-4 font-semibold transition-all whitespace-nowrap ${
-                activeTab === 'calls'
-                  ? 'bg-gradient-to-r from-blue-50 to-purple-50 text-purple-700 border-b-3 border-purple-600 shadow-sm'
-                  : 'text-purple-600 hover:bg-purple-50/50'
-              }`}
-            >
-              <Video className="w-5 h-5" />
-              Appels
-            </button>
-          </div>
-
-          <div className="p-6">
-            {activeTab === 'home' && <DashboardStyle3 onNavigate={setActiveTab} />}
+          <div className="p-5 md:p-6">
+            {activeTab === 'home' && <DashboardStyle3 onNavigate={setActiveTab} kycVerified={isKYCVerified} />}
             {activeTab === 'transactions' && <TransactionsTab />}
             {activeTab === 'savings' && (isBackendEnabled ? <LunaSavings /> : <SavingsAccount />)}
             {activeTab === 'messages' && isBackendEnabled && <LunaMessages />}
@@ -653,7 +595,32 @@ export default function App() {
           </div>
         </div>
 
-        <div className="text-center text-sm text-purple-600 font-medium">
+        {/* Barre de navigation en bas de l'écran */}
+        <nav className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-gray-200" aria-label="Navigation principale">
+          <div className="max-w-3xl mx-auto grid grid-cols-5">
+            {([
+              { tab: 'home', label: 'Accueil', icon: Home },
+              { tab: 'transactions', label: 'Transactions', icon: Wallet },
+              { tab: 'savings', label: 'Épargne', icon: PiggyBank },
+              { tab: 'messages', label: 'Messages', icon: MessageCircle },
+              { tab: 'calls', label: 'Appels', icon: Video },
+            ] as const).map(({ tab, label, icon: Icon }) => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                aria-current={activeTab === tab ? 'page' : undefined}
+                className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold transition-colors ${
+                  activeTab === tab ? 'text-blue-600' : 'text-gray-500 hover:text-gray-900'
+                }`}
+              >
+                <Icon className="w-6 h-6" />
+                {label}
+              </button>
+            ))}
+          </div>
+        </nav>
+
+        <div className="text-center text-sm text-gray-600 font-medium">
           {!isBackendEnabled && (
             <p>💡 Les actions effectuées hors ligne seront synchronisées automatiquement lors de la reconnexion</p>
           )}
